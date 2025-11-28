@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Masala Store — One Page Add to Cart</title>
+  <style>
+    body{font-family:Inter,system-ui; margin:0; background:#f5f5f7; color:#111}
+    header{background:#fff;padding:16px 22px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+    h1{margin:0;font-size:20px;font-weight:700}
+    .search{padding:8px 12px;border:1px solid #ddd;border-radius:8px;min-width:220px}
+    .cart-btn{background:#0f766e;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+    .cart-count{background:#ef4444;color:white;border-radius:50%;padding:2px 6px;font-size:12px;margin-left:6px}
+    main{max-width:1100px;margin:30px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+    .card{background:white;padding:12px;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.06);display:flex;flex-direction:column;gap:10px}
+    .thumb{height:120px;border-radius:10px;background-size:cover;background-position:center}
+    .title{font-weight:600}
+    .price{font-weight:700;color:#0f766e}
+    .controls{display:flex;gap:8px;align-items:center}
+    .controls button{border:0;padding:6px 10px;border-radius:8px;cursor:pointer;background:#eee}
+    .add-btn{flex:1;background:#0f766e;color:white !important}
+    /* Cart panel */
+    .cart-panel{position:fixed;top:80px;right:20px;background:white;width:360px;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.18);padding:16px;display:none;flex-direction:column;gap:12px;z-index:99}
+    .cart-item{display:flex;gap:10px}
+    .ci-thumb{width:60px;height:60px;border-radius:8px;background-size:cover;background-position:center}
+    .qty-btn{background:#ddd !important}
+    .total{font-weight:700;display:flex;justify-content:space-between;border-top:1px solid #ddd;padding-top:10px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Masala Items Store</h1>
+    <div>
+      <input id="search" class="search" placeholder="Search masala..." />
+      <button id="cartToggle" class="cart-btn">Cart 🛒 <span id="cartCount" class="cart-count" style="display:none">0</span></button>
+    </div>
+  </header>
+
+  <main>
+    <h2>Masala Products</h2>
+    <div class="grid" id="masalaGrid"></div>
+  </main>
+
+  <div id="cartPanel" class="cart-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>Your Cart</strong>
+      <button id="closeCart" style="background:#eee;border:0;padding:6px 12px;border-radius:6px;cursor:pointer">Close</button>
+    </div>
+    <div id="cartItems"></div>
+    <div id="emptyMsg" style="text-align:center;color:#777">Cart is empty</div>
+    <div class="total"><span>Total</span><span id="cartTotal">₹0.00</span></div>
+    <button id="checkout" class="cart-btn">Checkout</button>
+  </div>
+
+  <script>
+    const MASALA = [
+      {id:'m1', title:'Red Chilli Powder 200g', price:65, img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR0mYHleaytVWXl0xmohUqX6tgIAHdaaqTKvw&s'},
+      {id:'m2', title:'Turmeric Powder 200g', price:55, img:'https://5.imimg.com/data5/SELLER/Default/2023/2/ZA/ID/IP/25022125/rl-200g-haldi-powder.jpg'},
+      {id:'m3', title:'Coriander Powder 200g', price:48, img:'https://m.media-amazon.com/images/I/611Dv-CUd1L._AC_UF894,1000_QL80_.jpg'},
+      {id:'m4', title:'Garam Masala 100g', price:70, img:'https://m.media-amazon.com/images/I/812mo1aHIDL.jpg'},
+      {id:'m5', title:'Sambar Powder 200g', price:85, img:'https://m.media-amazon.com/images/I/61LMRVKQTjL._AC_UF894,1000_QL80_.jpg'},
+      {id:'m6', title:'Chicken Masala 100g', price:60, img:'https://www.bbassets.com/media/uploads/p/l/267995_3-everest-chicken-masala.jpg'},
+      {id:'m7', title:'Soya granules masala 100g', price:78, img:'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSO-ggB9T8Kvx5Lra9Z_aty0iSFir18X7tZyQ&s'}
+    ];
+
+    const grid = document.getElementById('masalaGrid');
+    const cartPanel = document.getElementById('cartPanel');
+    const cartToggle = document.getElementById('cartToggle');
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    const cartTotal = document.getElementById('cartTotal');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const closeCart = document.getElementById('closeCart');
+    const checkout = document.getElementById('checkout');
+    const search = document.getElementById('search');
+
+    let cart = JSON.parse(localStorage.getItem('masala_cart') || '{}');
+
+    function saveCart(){ localStorage.setItem('masala_cart', JSON.stringify(cart)); }
+
+    function renderProducts(){
+      MASALA.forEach(p=>{
+        const card = document.createElement('div');
+        card.className='card';
+        card.innerHTML = `
+          <div class="thumb" style="background-image:url('${p.img}')"></div>
+          <div class="title">${p.title}</div>
+          <div class="price">₹${p.price.toFixed(2)}</div>
+          <div class="controls">
+            <button onclick="dec('${p.id}')">-</button>
+            <input id="qty_${p.id}" type="number" value="1" min="1" style="width:50px;padding:6px;border-radius:8px;border:1px solid #ddd" />
+            <button onclick="inc('${p.id}')">+</button>
+            <button class="add-btn" onclick="add('${p.id}')">Add</button>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    window.inc = id => { const el=document.getElementById('qty_'+id); el.value = Number(el.value)+1 }
+    window.dec = id => { const el=document.getElementById('qty_'+id); el.value = Math.max(1, Number(el.value)-1) }
+
+    function add(id){
+      const qty = Number(document.getElementById('qty_'+id).value) || 1;
+      if(!cart[id]) cart[id] = {id, qty}; else cart[id].qty += qty;
+      saveCart(); updateCart();
+    }
+
+    function updateCart(){
+      const items = Object.values(cart);
+      if(items.length===0){ cartCount.style.display='none'; emptyMsg.style.display='block'; cartItemsDiv.innerHTML=''; cartTotal.textContent='₹0.00'; return; }
+
+      cartCount.style.display='inline-block';
+      cartCount.textContent = items.reduce((s,i)=>s+i.qty,0);
+
+      cartItemsDiv.innerHTML='';
+      emptyMsg.style.display='none';
+
+      let t=0;
+      items.forEach(ci=>{
+        const p = MASALA.find(x=>x.id===ci.id);
+        const row = document.createElement('div'); row.className='cart-item';
+        row.innerHTML = `
+          <div class="ci-thumb" style="background-image:url('${p.img}')"></div>
+          <div style="flex:1"><strong>${p.title}</strong><div>₹${p.price}</div></div>
+          <div>
+            <button class="qty-btn" onclick="chg('${ci.id}', ${ci.qty-1})">-</button>
+            <span style="margin:0 6px">${ci.qty}</span>
+            <button class="qty-btn" onclick="chg('${ci.id}', ${ci.qty+1})">+</button>
+          </div>`;
+        cartItemsDiv.appendChild(row);
+        t += p.price * ci.qty;
+      });
+      cartTotal.textContent = '₹' + t.toFixed(2);
+    }
+
+    window.chg = (id,q)=>{
+      if(q<=0) delete cart[id]; else cart[id].qty=q;
+      saveCart(); updateCart();
+    }
+
+    cartToggle.addEventListener('click', ()=> cartPanel.style.display = cartPanel.style.display==='none' ? 'flex':'none');
+    closeCart.addEventListener('click', ()=> cartPanel.style.display='none');
+    checkout.addEventListener('click', ()=> alert('Checkout total: '+cartTotal.textContent));
+
+    search.addEventListener('input',e=>{
+      const q=e.target.value.toLowerCase();
+      document.querySelectorAll('.card').forEach(c=>{
+        const t=c.querySelector('.title').textContent.toLowerCase();
+        c.style.display = t.includes(q)?'block':'none';
+      })
+    });
+
+    renderProducts(); updateCart();
+  </script>
+</body>
+</html>

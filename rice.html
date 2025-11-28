@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rice Shop — Single Page</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+     header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 500;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .nav-links a.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary);
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .icon-btn:hover {
+            color: var(--primary);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--accent);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --muted:#6b7280; --accent:#0f766e;
+      --shadow: 0 6px 18px rgba(15,23,42,0.08);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a}
+    header{display:flex;align-items:center;justify-content:space-between;padding:28px 40px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#10b981,#06b6d4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{margin:0;font-size:20px}
+    .subtitle{color:var(--muted);font-size:13px}
+
+    main{display:grid;grid-template-columns:1fr 360px;gap:28px;padding:0 40px 60px}
+    /* product grid */
+    .products{background:transparent;padding:12px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+    .card{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px}
+    .preview{height:140px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f3f4f6}
+    .preview img{width:100%;height:100%;object-fit:cover}
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .name{font-weight:600}
+    .desc{font-size:13px;color:var(--muted)}
+    .price{font-weight:700}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:white;border:none;cursor:pointer}
+    .btn.secondary{background:#e6f6f5;color:var(--accent);font-weight:600}
+
+    /* cart */
+    .cart{position:sticky;top:28px;background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);height:fit-content}
+    .cart h2{margin:0 0 8px 0}
+    .empty{color:var(--muted);font-size:14px;text-align:center;padding:36px 12px}
+    .items{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding-right:6px}
+    .item{display:flex;gap:8px;align-items:center}
+    .item img{width:56px;height:56px;object-fit:cover;border-radius:8px}
+    .item-info{flex:1}
+    .qty{display:flex;align-items:center;gap:6px}
+    .qty button{width:28px;height:28px;border-radius:6px;border:1px solid #e6e9ee;background:white;cursor:pointer}
+    .checkout{margin-top:12px;display:flex;gap:10px;flex-direction:column}
+    .total{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+
+    footer{padding:20px 40px;color:var(--muted);font-size:13px}
+
+    @media (max-width:980px){main{grid-template-columns:1fr;padding:0 18px} .cart{position:static;margin-top:18px}}
+  </style>
+</head>
+<body>
+   <header>
+        <div class="container">
+            <div class="header-top">
+                <div class="logo">
+                    <h1>Fresh<span>Mart</span></h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#" class="nav-link active" data-page="home">Home</a></li>
+                    <li><a href="#" class="nav-link" data-page="rice"><a href="./rice.html">Rice</a></a></li>
+                    <li><a href="#" class="nav-link" data-page="vegetables"><a href="./vegetables.html">Vegetables</a></a></li>
+                    <li><a href="#" class="nav-link" data-page="fruits"><a href="./fruits.html">Fruits</a></a></li>
+                    <li><a href="#" class="nav-link" data-page="eggs"><a href="./eggs.html">Eggs</a></a></li>
+                    <li><a href="#" class="nav-link" data-page="grocery"><a href="./grocery.html">Masala</a></a></li>
+                </ul>
+                <div class="header-icons">
+                    <button class="icon-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="icon-btn" style="position: relative;">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count">0</span>
+                    </button>
+                    <button class="icon-btn">
+                        <i class="fas fa-user"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+  <header>
+
+    <div>
+      <button class="btn secondary" id="view-cart-btn">View Cart (<span id="cart-count">0</span>)</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="products">
+      <h2 style="margin:6px 0 12px">All Rice Varieties</h2>
+      <div class="grid" id="product-grid">
+        <!-- product cards injected by JS -->
+      </div>
+    </section>
+
+    <aside class="cart" id="cart">
+      <h2>Cart</h2>
+      <div id="cart-items" class="items">
+        <div class="empty">Your cart is empty. Add some rice!</div>
+      </div>
+      <div class="checkout">
+        <div class="total"><span>Total</span><span id="cart-total">₹0.00</span></div>
+        <button class="btn" id="checkout-btn">Checkout</button>
+      </div>
+    </aside>
+  </main>
+
+  
+
+  <script>
+    // sample product data — replace images with real assets
+    const PRODUCTS = [
+      {id:1,name:'Basmati Premium',desc:'Aromatic long-grain basmati rice (1kg)',price:199,image:'https://www.kolkatarice.com/wp-content/uploads/2024/09/al-meena-regular.jpg'},
+      {id:2,name:'Sona Masoori',desc:'Light and fluffy medium-grain (1kg)',price:89,image:'https://m.media-amazon.com/images/I/71CvU3Mn3HL._AC_UF894,1000_QL80_.jpg'},
+      {id:3,name:'Brown Rice',desc:'Whole grain, healthy choice (1kg)',price:129,image:'https://cdn.tarladalal.com/media/recipe/method/2025/09/30/unpolished_brown_rice.webp'},
+      {id:4,name:'Jasmine Rice',desc:'Fragrant Thai-style rice (1kg)',price:149,image:'https://images-cdn.ubuy.co.in/63531d31c38bbe7d7460ad85-mahatma-jasmine-rice-32-ounce-bag-of.jpg'},
+      {id:5,name:'Parboiled Rice',desc:'Nutritious and less sticky (1kg)',price:99,image:'https://www.risoscotti.com/wp-content/uploads/2020/07/parboiled-1kg.png'},
+      {id:6,name:'Idli Rice',desc:'Best for idli & dosa (1kg)',price:79,image:'https://www.bbassets.com/media/uploads/p/l/40240867_1-udhaiyam-idly-rice-for-soft-fluffy-batter.jpg'},
+    
+      {id:8,name:'Red Rice',desc:'Traditional red rice, earthy flavour (1kg)',price:159,image:'https://5.imimg.com/data5/SELLER/Default/2024/1/379658510/VE/OS/JO/134530162/organic-red-raw-rice.jpg'}
+    ];
+
+    // cart stored as map {productId: {product, qty}}
+    let cart = {};
+
+    // helpers
+    const format = v => '₹' + Number(v).toFixed(2);
+
+    function renderProducts(){
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = '';
+      PRODUCTS.forEach(p => {
+        const card = document.createElement('div'); card.className='card';
+        card.innerHTML = `
+          <div class="preview"><img src="${p.image}" alt="${p.name}"></div>
+          <div class="meta"><div>
+            <div class="name">${p.name}</div>
+            <div class="desc">${p.desc}</div>
+          </div><div class="price">${format(p.price)}</div></div>
+          <div style="display:flex;gap:8px;margin-top:6px">
+            <button class="btn" onclick="addToCart(${p.id})">Add to cart</button>
+            <button class="btn secondary" onclick="quickView(${p.id})">Quick view</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function saveCart(){
+      localStorage.setItem('rice_cart', JSON.stringify(cart));
+      updateCartUI();
+    }
+    function loadCart(){
+      const raw = localStorage.getItem('rice_cart');
+      if(raw) cart = JSON.parse(raw);
+      updateCartUI();
+    }
+
+    function addToCart(id, qty=1){
+      const product = PRODUCTS.find(p=>p.id===id);
+      if(!product) return;
+      if(cart[id]) cart[id].qty += qty; else cart[id] = {product, qty};
+      saveCart();
+      flashMessage(`${product.name} added to cart`);
+    }
+
+    function removeFromCart(id){
+      delete cart[id]; saveCart();
+    }
+
+    function changeQty(id, delta){
+      if(!cart[id]) return; cart[id].qty += delta; if(cart[id].qty<=0) removeFromCart(id); else saveCart();
+    }
+
+    function updateCartUI(){
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      const keys = Object.keys(cart);
+      if(keys.length===0){ container.innerHTML = '<div class="empty">Your cart is empty. Add some rice!</div>'; document.getElementById('cart-total').textContent = format(0); document.getElementById('cart-count').textContent = '0'; return; }
+      let total = 0; keys.forEach(k=>{
+        const entry = cart[k]; const p = entry.product; const qty = entry.qty; total += p.price * qty;
+        const item = document.createElement('div'); item.className='item';
+        item.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <div class="item-info">
+            <div style="font-weight:600">${p.name}</div>
+            <div style="font-size:13px;color:var(--muted)">${format(p.price)} × ${qty} = ${format(p.price*qty)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+            <div class="qty">
+              <button onclick="changeQty(${p.id}, -1)">−</button>
+              <div style="min-width:28px;text-align:center">${qty}</div>
+              <button onclick="changeQty(${p.id}, 1)">+</button>
+            </div>
+            <button style="background:transparent;border:none;color:#ef4444;cursor:pointer" onclick="removeFromCart(${p.id})">Remove</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+      document.getElementById('cart-total').textContent = format(total);
+      document.getElementById('cart-count').textContent = keys.reduce((s,k)=>s+cart[k].qty,0);
+    }
+
+    function quickView(id){
+      const p = PRODUCTS.find(x=>x.id===id);
+      if(!p) return; alert(`${p.name}\n\n${p.desc}\nPrice: ${format(p.price)}`);
+    }
+
+    function flashMessage(text){
+      const el = document.createElement('div');
+      el.textContent = text; el.style.position='fixed';el.style.right='20px';el.style.bottom='20px';el.style.padding='10px 14px';el.style.background='rgba(15,118,110,0.95)';el.style.color='white';el.style.borderRadius='8px';el.style.boxShadow='0 6px 18px rgba(2,6,23,0.2)';el.style.zIndex=9999;document.body.appendChild(el);
+      setTimeout(()=>el.style.opacity='0',2200); setTimeout(()=>el.remove(),2600);
+    }
+
+    document.getElementById('checkout-btn').addEventListener('click', ()=>{
+      const keys = Object.keys(cart);
+      if(keys.length===0){ alert('Your cart is empty.'); return; }
+      // Demo checkout: show summary then clear cart
+      let summary = 'Order summary:\n\n'; let total=0;
+      keys.forEach(k=>{ const e = cart[k]; summary += `${e.product.name} — ${e.qty} × ${format(e.product.price)} = ${format(e.product.price*e.qty)}\n`; total += e.product.price*e.qty; });
+      summary += `\nTotal: ${format(total)}\n\n(Static demo)\nThank you for ordering!`;
+      alert(summary);
+      cart = {}; saveCart();
+    });
+
+    document.getElementById('view-cart-btn').addEventListener('click', ()=>{
+      // scroll cart into view on small screens
+      document.getElementById('cart').scrollIntoView({behavior:'smooth'});
+    });
+
+    // init
+    renderProducts(); loadCart();
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Egg Shop</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            padding: 20px;
+            background: #d96c00;
+            color: white;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Product Grid */
+        .products {
+            width: 70%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .btn {
+            margin-top: 10px;
+            background: #d96c00;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Cart */
+        .cart-box {
+            width: 30%;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>Eggs</h1>
+
+<div class="container">
+
+    <!-- PRODUCT LIST -->
+    <div class="products" id="productList"></div>
+
+    <!-- CART -->
+    <div class="cart-box">
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+        <p class="total">Total: ₹<span id="totalPrice">0</span></p>
+    </div>
+
+</div>
+
+<script>
+    const eggs = [
+        { id: 1, name: "White Eggs (12 pcs)", price: 65, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTGgnFkOenambQlGJy-Rk3sEko1ihdwdHmAX3kTo9TczK2ugq-Fr1HkpW2k0FF6_3GoVns&usqp=CAU" },
+        { id: 2, name: "Brown Eggs (6 pcs)", price: 55, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSRkuCGOPWkF2BqtgOryPUdrqmyF3g42ohCoQ&s" },
+        { id: 3, name: "Organic Eggs (10 pcs)", price: 120, img: "https://www.ekoorganik.com/images/products/kor_yumurta10.jpg" },
+        { id: 4, name: "Country Eggs (6 pcs)", price: 80, img: "https://m.media-amazon.com/images/I/81sefhY1fWL._AC_UF350,350_QL80_.jpg" },
+        { id: 5, name: "Duck Eggs (6 pcs)", price: 90, img: "https://5.imimg.com/data5/ANDROID/Default/2021/9/NU/YL/TF/136843642/product-jpeg-500x500.jpg" },
+        { id: 6, name: "Quail Eggs (12 pcs)", price: 70, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRJ0kATlp8YNQHZEq8aADVhJoOAV-LeRwadHg&s" },
+        { id: 7, name: "Large White Eggs (6 pcs)", price: 40, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTeREwFYUPoQFzIaKA9-gGeJDtuQfkrx6lykAcrvc5GrcJJ2qBWx2GlVyR7ZtSgzouTgjA&usqp=CAU" },
+        { id: 8, name: "Omega-3 Eggs (10 pcs)", price: 140, img: "https://www.snrshopping.com/upload/product/Bounty-Omega-3-Enriched-Specialty-Eggs-10pcs-3150/Bounty%20Omega3%20Enriched%20Specialty%20Eggs%2010pcs-A8DXZ4MZb3.jpg" }
+    ];
+
+    let cart = [];
+
+    function loadProducts() {
+        let productHTML = "";
+        eggs.forEach(e => {
+            productHTML += `
+                <div class="card">
+                    <img src="${e.img}" alt="${e.name}">
+                    <h3>${e.name}</h3>
+                    <p>Price: ₹${e.price}</p>
+                    <button class="btn" onclick="addToCart(${e.id})">Add to Cart</button>
+                </div>
+            `;
+        });
+        document.getElementById("productList").innerHTML = productHTML;
+    }
+
+    function addToCart(id) {
+        let item = eggs.find(e => e.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    function updateCart() {
+        let cartHTML = "";
+        let total = 0;
+
+        cart.forEach((item) => {
+            cartHTML += `
+                <div class="cart-item">
+                    <span>${item.name}</span>
+                    <span>₹${item.price}</span>
+                </div>
+            `;
+            total += item.price;
+        });
+
+        document.getElementById("cartItems").innerHTML = cartHTML;
+        document.getElementById("totalPrice").innerText = total;
+    }
+
+    loadProducts();
+</script>
+
+</body>
+</html>

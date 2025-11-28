@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fruits</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            padding: 20px;
+            background: orange;
+            color: white;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Product Grid */
+        .products {
+            width: 70%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .btn {
+            margin-top: 10px;
+            background: orange;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Cart */
+        .cart-box {
+            width: 30%;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>Fruits</h1>
+
+<div class="container">
+
+    <!-- PRODUCT LIST -->
+    <div class="products" id="productList"></div>
+
+    <!-- CART -->
+    <div class="cart-box">
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+        <p class="total">Total: ₹<span id="totalPrice">0</span></p>
+    </div>
+
+</div>
+
+<script>
+    const fruits = [
+        { id: 1, name: "Apple (1kg )", price: 120, img: "https://www.jiomart.com/images/product/original/590004487/apple-indian-6-pcs-pack-approx-750-g-950-g-product-images-o590004487-p590004487-0-202501031744.jpg?im=Resize=(420,420)" },
+        { id: 2, name: "Banana (1/2kg)", price: 40, img: "https://m.media-amazon.com/images/I/51ebZJ+DR4L.jpg" },
+        { id: 3, name: "Orange (1kg)", price: 80, img: "https://www.health.com/thmb/OZgW2YQtFb9qJ3PbySNei3YdgPw=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/Health-Stocksy_txp5e95690asrw300_Medium_934585-e870449543284eed8aa4be52fc09a4ed.jpg" },
+        { id: 4, name: "Grapes (1kg)", price: 90, img: "https://www.fruitsmith.com/pub/media/mageplaza/blog/post/d/i/different_types_of_grapes.jpg" },
+        { id: 5, name: "Pineapple (1kg)", price: 70, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT_m7IhCIXNnmX_jagsfT3Vp6blaH-r09RYsPX5hYMDeByFOkO8z2wU0lQ5iilCMigXAKc&usqp=CAU" },
+        { id: 6, name: "Strawberry (1kg)", price: 150, img: "https://groffer.in/wp-content/uploads/2025/02/strw.jpg" },
+        { id: 7, name: "Watermelon (1kg)", price: 60, img: "https://static.toiimg.com/thumb/msid-109932142,width-1280,height-720,resizemode-4/109932142.jpg" },
+        { id: 8, name: "Papaya (1kg)", price: 50, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSpoCBqI-cGtRdwiJWlOyHRUdyl8tnxY6YUgw&s" }
+    ];
+
+    let cart = [];
+
+    function loadProducts() {
+        let productHTML = "";
+        fruits.forEach(f => {
+            productHTML += `
+                <div class="card">
+                    <img src="${f.img}" alt="${f.name}">
+                    <h3>${f.name}</h3>
+                    <p>Price: ₹${f.price}</p>
+                    <button class="btn" onclick="addToCart(${f.id})">Add to Cart</button>
+                </div>
+            `;
+        });
+        document.getElementById("productList").innerHTML = productHTML;
+    }
+
+    function addToCart(id) {
+        let item = fruits.find(f => f.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    function updateCart() {
+        let cartHTML = "";
+        let total = 0;
+
+        cart.forEach((item) => {
+            cartHTML += `
+                <div class="cart-item">
+                    <span>${item.name}</span>
+                    <span>₹${item.price}</span>
+                </div>
+            `;
+            total += item.price;
+        });
+
+        document.getElementById("cartItems").innerHTML = cartHTML;
+        document.getElementById("totalPrice").innerText = total;
+    }
+
+    loadProducts();
+</script>
+
+</body>
+</html>

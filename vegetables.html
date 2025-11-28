@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vegetable Shop</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+            padding: 20px;
+            background: green;
+            color: white;
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Product Grid */
+        .products {
+            width: 70%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        .btn {
+            margin-top: 10px;
+            background: green;
+            color: white;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Cart */
+        .cart-box {
+            width: 30%;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            height: fit-content;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<h1>Vegetables</h1>
+
+<div class="container">
+
+    <!-- PRODUCT LIST -->
+    <div class="products" id="productList"></div>
+
+    <!-- CART -->
+    <div class="cart-box">
+        <h2>Your Cart</h2>
+        <div id="cartItems"></div>
+        <p class="total">Total: ₹<span id="totalPrice">0</span></p>
+    </div>
+
+</div>
+
+<script>
+    const vegetables = [
+        { id: 1, name: "Tomato", price: 20, img: "https://images-prod.healthline.com/hlcmsresource/images/AN_images/tomatoes-1296x728-feature.jpg" },
+        { id: 2, name: "Potato", price: 30, img: "  data:image/jpeg;base64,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" },
+        { id: 3, name: "Onion", price: 40, img: "https://m.media-amazon.com/images/I/51DJ-9xkuQL.jpg " },
+        { id: 4, name: "Carrot", price: 25, img: "https://5.imimg.com/data5/SELLER/Default/2025/3/495998843/WX/SQ/NL/66789684/fresh-organic-carrot.jpg" },
+        { id: 5, name: "Beans", price: 45, img: "https://vgrgardens.com/wp-content/uploads/2024/11/Bush-Beans-%E0%AE%AA%E0%AF%80%E0%AE%A9%E0%AF%8D%E0%AE%B8%E0%AF%8D.jpg" },
+        { id: 6, name: "Cauliflower", price: 50, img: "https://m.media-amazon.com/images/I/91EdPVzD99L._AC_UF1000,1000_QL80_.jpg" },
+        { id: 7, name: "Cabbage", price: 35, img: "https://hasora.in/cdn/shop/products/SquareSimple_2_6bc8140f-7fb9-42d1-81b7-183f85f2ae04.jpg?v=1613637220" },
+        { id: 8, name: "Brinjal", price: 28, img: "https://samsgardenstore.com/cdn/shop/files/BrinjalPurpleRound_cluster_RegularDesiBrinjalSeeds_a561937b-0453-429f-88f6-41078d2f40f2.webp?v=1726037313" }
+    ];
+
+    let cart = [];
+
+    function loadProducts() {
+        let productHTML = "";
+        vegetables.forEach(v => {
+            productHTML += `
+                <div class="card">
+                    <img src="${v.img}" alt="${v.name}">
+                    <h3>${v.name}</h3>
+                    <p>Price: ₹${v.price}</p>
+                    <button class="btn" onclick="addToCart(${v.id})">Add to Cart</button>
+                </div>
+            `;
+        });
+        document.getElementById("productList").innerHTML = productHTML;
+    }
+
+    function addToCart(id) {
+        let item = vegetables.find(v => v.id === id);
+        cart.push(item);
+        updateCart();
+    }
+
+    function updateCart() {
+        let cartHTML = "";
+        let total = 0;
+
+        cart.forEach((item, index) => {
+            cartHTML += `
+                <div class="cart-item">
+                    <span>${item.name}</span>
+                    <span>₹${item.price}</span>
+                </div>
+            `;
+            total += item.price;
+        });
+
+        document.getElementById("cartItems").innerHTML = cartHTML;
+        document.getElementById("totalPrice").innerText = total;
+    }
+
+    loadProducts();
+</script>
+
+</body>
+</html>
